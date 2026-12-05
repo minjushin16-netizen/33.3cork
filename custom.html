@@ -11,7 +11,8 @@
 <style>
   .desk { height: 1077rem; }
   .mob  { height: 1250.09rem; }
-  .base { left: 0; top: 0; width: 100%; }
+  .base { left: 0; top: 0; width: 1440rem; }
+  .mob .base { width: 390rem; }
 
   /* option buttons (invisible, over the drawn tiles / swatches) */
   .opt { position: absolute; z-index: 5; padding: 0; border: 0; background: transparent; cursor: pointer;
@@ -19,10 +20,8 @@
   .opt:focus-visible { outline: 2px solid #DE4320; outline-offset: 3px; }
 
   /* selection marks: ring on the picked tile/swatch, dot under/next to it */
-  .ring { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 3rem #DE4320; pointer-events: none;
-          transition: left .25s cubic-bezier(.3,.7,.2,1), top .25s cubic-bezier(.3,.7,.2,1); }
-  .dot  { position: absolute; border-radius: 50%; background: #DE4320; pointer-events: none;
-          transition: left .25s cubic-bezier(.3,.7,.2,1), top .25s cubic-bezier(.3,.7,.2,1); }
+  .ring { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 3rem #DE4320; pointer-events: none; }
+  .dot  { position: absolute; border-radius: 50%; background: #DE4320; pointer-events: none; }
 
   /* live mat preview */
   .mat { position: absolute; pointer-events: none; }
@@ -42,6 +41,15 @@
            font-family: "DM Mono", monospace; font-feature-settings: "zero" 1; color: #1C0E0B; white-space: nowrap; pointer-events: none; }
   .total img { display: block; }
 </style>
+<script>
+  /* 1rem = 1 design px, measured on the visible width (excludes the scrollbar) */
+  (function () {
+    var d = document.documentElement;
+    function fit() { var w = d.clientWidth || innerWidth; d.style.fontSize = (w / (innerWidth < 900 ? 390 : 1440)) + 'px'; }
+    fit(); addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(d);
+  })();
+</script>
 </head>
 <body>
 

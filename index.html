@@ -54,6 +54,15 @@
     .stripe { animation: none; }
   }
 </style>
+<script>
+  /* 1rem = 1 design px, measured on the visible width (excludes the scrollbar) */
+  (function () {
+    var d = document.documentElement;
+    function fit() { var w = d.clientWidth || innerWidth; d.style.fontSize = (w / (innerWidth < 900 ? 390 : 1440)) + 'px'; }
+    fit(); addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(d);
+  })();
+</script>
 </head>
 <body>
 
