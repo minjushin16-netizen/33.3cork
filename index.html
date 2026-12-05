@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>33.3 CORK — Home Prototype</title>
+<style>
+  /* Two Figma frames, each scaled to the viewport width.
+     1rem = 1 design px: desktop frame 1440px, mobile frame 390px. */
+  html { font-size: calc(100vw / 1440); }
+  @media (max-width: 899px) { html { font-size: calc(100vw / 390); } }
+  html, body { margin: 0; background: #FEE9DC; overflow-x: clip; }
+  img { display: block; user-select: none; -webkit-user-drag: none; }
+  .abs { position: absolute; }
+  .page { position: relative; width: 100%; overflow: hidden; }
+  .desk { height: 3310rem; }
+  .mob  { height: 2590rem; display: none; }
+  @media (max-width: 899px) { .desk { display: none; } .mob { display: block; } }
+
+  .dark { background: #1C0E0B; }
+  .stripe { background: url(assets/stripe.png) repeat-x; }
+  .shape { will-change: transform; transform-origin: 50% 50%; }
+  /* main stripe (Group 53) slides sideways */
+  .stripe { animation: band 2.4s linear infinite; }
+  @keyframes band { from { background-position-x: var(--x0); } to { background-position-x: calc(var(--x0) - var(--tile) * 2); } }
+
+  /* ABOUT: static, as designed (no motion) */
+  .title-mask { overflow: hidden; }
+  .title-mask img { width: 100%; }
+  .tile { overflow: hidden; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .para .ln { position: relative; overflow: hidden; }
+  .para .ln img { position: absolute; left: 0; width: 100%; }
+
+  /* STORE label flip */
+  .label { overflow: hidden; transform: translateX(-50%); transition: width .55s cubic-bezier(.6,0,.2,1); }
+  .label img { position: absolute; left: 50%; top: 0; height: 100%; transition: transform .55s cubic-bezier(.6,0,.2,1); }
+  .label .l-date { transform: translateY(110%); }
+  .label.date .l-store { transform: translateY(-110%); }
+  .label.date .l-date { transform: none; }
+
+  /* swipe / drag rows */
+  .row { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity;
+         scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; box-sizing: border-box; }
+  .row::-webkit-scrollbar { display: none; }
+  .row.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .row img { flex: none; scroll-snap-align: start; pointer-events: none; }
+  .row::after { content: ""; flex: none; width: 1px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .label, .label img { transition: none; }
+    .stripe { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= DESKTOP (1440 frame) ================= -->
+<main class="page desk" data-layout="desk">
+  <div class="abs dark" style="left:0;top:0;width:1440rem;height:855.17rem;overflow:hidden">
+    <img class="abs" src="assets/hero-base.webp" style="left:-39.32rem;top:0;width:1538.34rem;height:855.17rem" alt="">
+    <img class="abs shape" src="assets/hero-shape.png" style="left:419rem;top:131.4rem;width:638.8rem;height:618.5rem" alt="33.3 CORK">
+  </div>
+  <img class="abs" src="assets/d-head-l.png" style="left:24rem;top:18rem;width:612.5rem" alt="menu, logo">
+  <img class="abs" src="assets/d-head-r.png" style="left:896.81rem;top:23.48rem;width:519.5rem" alt="search, shop, cart, my">
+  <div class="abs stripe" style="left:0;top:855.17rem;width:1440rem;height:48.17rem;background-size:112.34rem 48.17rem;--x0:54.91rem;--tile:112.34rem"></div>
+
+  <section class="about">
+    <div class="abs title-mask" style="left:22rem;top:1035.8rem;width:164rem;height:58rem"><img src="assets/t-about.png" alt="ABOUT"></div>
+    <img class="abs" src="assets/arrow.png" style="left:1350rem;top:1042.8rem;width:44rem" alt="">
+    <div class="abs tile" style="left:379rem;top:1129.79rem;width:144rem;height:145rem"><img src="assets/a1.webp" alt=""></div>
+    <div class="abs tile" style="left:551rem;top:1129.79rem;width:144rem;height:145rem"><img src="assets/a2.webp" alt=""></div>
+    <div class="abs tile" style="left:887rem;top:1129.79rem;width:144rem;height:145rem"><img src="assets/a3.webp" alt=""></div>
+    <div class="abs tile" style="left:1052rem;top:1129.79rem;width:144rem;height:145rem"><img src="assets/a4.webp" alt=""></div>
+    <div class="abs tile" style="left:551rem;top:1298.79rem;width:144rem;height:144rem"><img src="assets/a5.webp" alt=""></div>
+    <div class="abs tile" style="left:719rem;top:1298.79rem;width:145rem;height:144rem"><img src="assets/a6.webp" alt=""></div>
+    <div class="abs tile" style="left:1225rem;top:1298.79rem;width:144rem;height:144rem"><img src="assets/a7.webp" alt=""></div>
+    <div class="abs tile" style="left:720rem;top:1466.79rem;width:145rem;height:144rem"><img src="assets/a8.webp" alt=""></div>
+    <div class="abs tile" style="left:889rem;top:1466.79rem;width:144rem;height:144rem"><img src="assets/a9.webp" alt=""></div>
+    <div class="abs tile" style="left:1057rem;top:1466.79rem;width:144rem;height:144rem"><img src="assets/a10.webp" alt=""></div>
+    <div class="abs para" data-src="assets/d-para.png" data-w="240" data-pitch="29.8" data-lines="9" data-skip="3" style="left:27.16rem;top:1348.79rem"
+         aria-label="the moment vinyl meets the cork at the standard rotation speed (33⅓ rpm). every mat is pressed from about 30 collected wine corks, so no two are alike. sustainable listening object shop, 33.3 cork."></div>
+  </section>
+
+  <img class="abs" src="assets/t-new.png" style="left:22rem;top:1780.85rem;width:354rem" alt="NEW ARRIVALS">
+  <img class="abs" src="assets/arrow.png" style="left:1350rem;top:1787.85rem;width:44rem" alt="">
+  <div class="abs" style="left:22rem;top:1878.41rem;display:flex;gap:21rem;align-items:flex-start">
+    <img src="assets/p1.webp" style="width:333rem" alt="33.3 CORK AirPods Case ₩29,000">
+    <img src="assets/p2.webp" style="width:333rem" alt="Octagon Cable + Owl Charm ₩15,000">
+    <img src="assets/p3.webp" style="width:333rem" alt="Canvas Tote Bag ₩32,000">
+    <img src="assets/p4.webp" style="width:333rem" alt="Cork Slipmat + Stand Set ₩45,000">
+  </div>
+
+  <section class="store">
+    <div class="abs label" data-w-store="131" data-w-date="320" style="left:714.5rem;top:2592.7rem;width:131rem;height:42rem">
+      <img class="l-store" src="assets/lbl-store.png" style="width:131rem;margin-left:-65.5rem" alt="STORE">
+      <img class="l-date" src="assets/lbl-date.png" style="width:320rem;margin-left:-160rem" alt="26.12.06 - 26.12.15">
+    </div>
+    <div class="abs row" style="left:0;top:2708.7rem;width:1440rem;height:400rem;gap:24rem;padding:0 22rem;scroll-padding:0 22rem">
+      <img src="assets/s1.webp" style="height:400rem" alt="팝업 스토어 외관"><img src="assets/s2.webp" style="height:400rem" alt="바이닐 숍"><img src="assets/s3.webp" style="height:400rem" alt="포토존"><img src="assets/s4.webp" style="height:400rem" alt="MD존"><img src="assets/s5.webp" style="height:400rem" alt="체크아웃">
+    </div>
+  </section>
+
+  <div class="abs dark" style="left:0;top:3233.83rem;width:1440rem;height:1rem"></div>
+  <img class="abs" src="assets/f-business.png" style="left:29rem;top:3259.83rem;height:15rem" alt="business">
+  <img class="abs" src="assets/f-x.png" style="left:146rem;top:3259.83rem;height:15rem" alt="x">
+  <img class="abs" src="assets/f-facebook.png" style="left:221rem;top:3259.83rem;height:15rem" alt="facebook">
+  <img class="abs" src="assets/f-instagram.png" style="left:343rem;top:3259.83rem;height:15rem" alt="instagram">
+  <img class="abs" src="assets/f-copy.png" style="left:1295.27rem;top:3265.83rem;width:122rem" alt="©2026 all rights reserved.">
+</main>
+
+<!-- ================= MOBILE (390 frame) ================= -->
+<main class="page mob" data-layout="mob">
+  <div class="abs dark" style="left:0;top:0;width:390rem;height:819.88rem"></div>
+  <svg class="abs" viewBox="-168.02 0 717.35 693" style="left:-168.02rem;top:64.9rem;width:717.35rem;height:693rem" aria-hidden="true">
+    <path d="M-107.942 180.221L-44.3336 88.3436L224.231 0L549.336 201.424L513.998 590.136L358.513 692.614L-1.92882 657.277L-168.016 438.185L-107.942 180.221Z" fill="#DE4320"/>
+  </svg>
+  <img class="abs shape" src="assets/m-shape.png" style="left:74.19rem;top:298.14rem;width:232.95rem;height:226.13rem" alt="33.3 CORK">
+  <img class="abs" src="assets/m-menu.png" style="left:18.06rem;top:19.17rem;width:19.95rem" alt="menu">
+  <img class="abs" src="assets/m-logo-my.png" style="left:51.56rem;top:13.55rem;width:316.35rem" alt="logo, my">
+  <div class="abs stripe" style="left:0;top:813.02rem;width:390rem;height:29.17rem;background-size:68.01rem 29.17rem;--x0:-0.09rem;--tile:68.01rem;animation-duration:2.4s"></div>
+
+  <section class="about">
+    <div class="abs title-mask" style="left:23rem;top:933rem;width:84rem;height:29rem"><img src="assets/t-about.png" style="width:82rem" alt="ABOUT"></div>
+    <img class="abs" src="assets/arrow.png" style="left:345rem;top:936.5rem;width:22rem" alt="">
+    <div class="abs tile" style="left:26.38rem;top:990.31rem;width:101.4rem;height:102.1rem"><img src="assets/a3.webp" alt=""></div>
+    <div class="abs tile" style="left:142.56rem;top:990.31rem;width:101.4rem;height:102.1rem"><img src="assets/a4.webp" alt=""></div>
+    <div class="abs tile" style="left:264.38rem;top:1109.32rem;width:101.4rem;height:101.4rem"><img src="assets/a7.webp" alt=""></div>
+    <div class="abs tile" style="left:24.45rem;top:1232.62rem;width:101.4rem;height:102.1rem"><img src="assets/a1.webp" alt=""></div>
+    <div class="abs tile" style="left:145.57rem;top:1232.62rem;width:101.4rem;height:101.4rem"><img src="assets/a5.webp" alt=""></div>
+    <div class="abs tile" style="left:263.87rem;top:1232.62rem;width:102.1rem;height:101.4rem"><img src="assets/a6.webp" alt=""></div>
+    <div class="abs tile" style="left:25.35rem;top:1350.91rem;width:102.1rem;height:101.4rem"><img src="assets/a8.webp" alt=""></div>
+    <div class="abs tile" style="left:264.78rem;top:1350.91rem;width:101.4rem;height:101.4rem"><img src="assets/a9.webp" alt=""></div>
+    <div class="abs tile" style="left:264.78rem;top:1462.81rem;width:101.4rem;height:101.4rem"><img src="assets/a10.webp" alt=""></div>
+    <div class="abs para" data-src="assets/m-para1.png" data-w="162.67" data-pitch="17.9" data-lines="3" style="left:25.71rem;top:1161.71rem"
+         aria-label="THE MOMENT VINYL MEETS THE CORK AT THE STANDARD ROTATION SPEED (33⅓ RPM)."></div>
+    <div class="abs para" data-src="assets/m-para2.png" data-w="292.33" data-pitch="18" data-lines="5" data-skip="3" style="left:25.47rem;top:1515.21rem"
+         aria-label="EVERY MAT IS PRESSED FROM ABOUT 30 COLLECTED WINE CORKS, SO NO TWO ARE ALIKE. SUSTAINABLE LISTENING OBJECT SHOP, 33.3 CORK."></div>
+  </section>
+
+  <img class="abs" src="assets/t-new.png" style="left:23rem;top:1711rem;width:178rem" alt="NEW ARRIVALS">
+  <img class="abs" src="assets/arrow.png" style="left:345rem;top:1714.5rem;width:22rem" alt="">
+  <div class="abs row" style="left:0;top:1766rem;width:390rem;height:323rem;gap:11.85rem;padding:0 19rem;scroll-padding:0 19rem">
+    <img src="assets/p1.webp" style="width:187.9rem" alt="33.3 CORK AirPods Case ₩29,000">
+    <img src="assets/p2.webp" style="width:187.9rem" alt="Octagon Cable + Owl Charm ₩15,000">
+    <img src="assets/p3.webp" style="width:187.9rem" alt="Canvas Tote Bag ₩32,000">
+    <img src="assets/p4.webp" style="width:187.9rem" alt="Cork Slipmat + Stand Set ₩45,000">
+  </div>
+
+  <section class="store">
+    <div class="abs label" data-w-store="65.95" data-w-date="161.1" style="left:201.74rem;top:2164.08rem;width:65.95rem;height:21.14rem">
+      <img class="l-store" src="assets/lbl-store.png" style="width:65.95rem;margin-left:-32.98rem" alt="STORE">
+      <img class="l-date" src="assets/lbl-date.png" style="width:161.1rem;margin-left:-80.55rem" alt="26.12.06 - 26.12.15">
+    </div>
+    <div class="abs row" style="left:0;top:2262rem;width:390rem;height:199.56rem;gap:11.97rem;padding:0 19rem;scroll-padding:0 19rem">
+      <img src="assets/s1.webp" style="height:199.56rem" alt="팝업 스토어 외관"><img src="assets/s2.webp" style="height:199.56rem" alt="바이닐 숍"><img src="assets/s3.webp" style="height:199.56rem" alt="포토존"><img src="assets/s4.webp" style="height:199.56rem" alt="MD존"><img src="assets/s5.webp" style="height:199.56rem" alt="체크아웃">
+    </div>
+  </section>
+
+  <div class="abs dark" style="left:0;top:2511rem;width:390rem;height:1rem"></div>
+  <img class="abs" src="assets/m-links.png" style="left:16rem;top:2530rem;width:266rem" alt="business, x, facebook, instagram">
+  <img class="abs" src="assets/m-copy.png" style="left:16rem;top:2556rem;width:122rem" alt="©2026 all rights reserved.">
+</main>
+
+<script>
+{
+  const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const visible = el => el.offsetParent !== null || getComputedStyle(el).display !== 'none';
+
+  /* paragraphs: build masked lines from one image */
+  for (const p of document.querySelectorAll('.para')) {
+    const w = +p.dataset.w, pitch = +p.dataset.pitch, n = +p.dataset.lines, skip = +(p.dataset.skip ?? -1);
+    let html = '', k = 0;
+    for (let i = 0; i < n; i++) {
+      const img = i === skip ? '' : `<img src="${p.dataset.src}" alt="" style="top:${-i * pitch}rem;--i:${k++}">`;
+      html += `<div class="ln" aria-hidden="true" style="width:${w}rem;height:${pitch}rem">${img}</div>`;
+    }
+    p.innerHTML = html;
+  }
+
+  /* HERO: shape sways ±5° with the scroll (2D) */
+  const shapes = [...document.querySelectorAll('.shape')];
+  let cur = 0;
+  (function sway() {
+    const tgt = 5 * Math.sin(window.scrollY / 220);
+    cur += (tgt - cur) * 0.12;
+    for (const s of shapes) s.style.transform = `rotate(${cur.toFixed(2)}deg)`;
+    requestAnimationFrame(sway);
+  })();
+
+  /* STORE label: STORE <-> date while scrolling past the section */
+  const labels = [...document.querySelectorAll('.label')];
+  const last = new Map();
+  function flip() {
+    const vh = window.innerHeight;
+    for (const label of labels) {
+      const r = label.getBoundingClientRect();
+      if (r.width === 0 || r.bottom < -400 || r.top > vh) continue;
+      const step = Math.floor(Math.max(0, vh - r.top) / (vh * 0.18));
+      if (last.get(label) === step) continue;
+      last.set(label, step);
+      const isDate = step % 2 === 1;
+      label.classList.toggle('date', isDate);
+      label.style.width = (isDate ? label.dataset.wDate : label.dataset.wStore) + 'rem';
+    }
+  }
+  window.addEventListener('scroll', flip, { passive: true });
+  window.addEventListener('resize', flip);
+  flip();
+
+  /* swipe rows: touch/trackpad natively, mouse drag, arrow keys */
+  for (const row of document.querySelectorAll('.row')) {
+    row.tabIndex = 0;
+    let down = false, sx = 0, sl = 0;
+    row.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') return;
+      down = true; sx = e.clientX; sl = row.scrollLeft;
+      row.classList.add('dragging'); row.setPointerCapture(e.pointerId);
+    });
+    row.addEventListener('pointermove', e => { if (down) row.scrollLeft = sl - (e.clientX - sx); });
+    const up = () => { if (!down) return; down = false; row.classList.remove('dragging'); };
+    row.addEventListener('pointerup', up);
+    row.addEventListener('pointercancel', up);
+    row.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const step = (row.querySelector('img')?.getBoundingClientRect().width || 300) + 12;
+      row.scrollBy({ left: e.key === 'ArrowRight' ? step : -step, behavior: 'smooth' });
+    });
+  }
+}
+</script>
+</body>
+</html>
