@@ -1,0 +1,19 @@
+/* Shared base for 33.3 CORK prototype pages.
+   1rem = 1 design px: desktop frame 1440px, mobile frame 390px. */
+html { font-size: calc(100vw / 1440); }
+@media (max-width: 899px) { html { font-size: calc(100vw / 390); } }
+html, body { margin: 0; background: #FEE9DC; overflow-x: clip; }
+img { display: block; user-select: none; -webkit-user-drag: none; }
+.abs { position: absolute; }
+.page { position: relative; width: 100%; overflow: hidden; }
+.mob { display: none; }
+@media (max-width: 899px) { .desk { display: none; } .mob { display: block; } }
+.dark { background: #1C0E0B; }
+
+/* invisible click areas laid over the design */
+a.hot { position: absolute; display: block; z-index: 5; -webkit-tap-highlight-color: rgba(222, 67, 32, .15); }
+a.hot:focus-visible { outline: 2px solid #DE4320; outline-offset: 2px; }
+
+/* product cards: light hover lift */
+.card { display: block; transition: transform .3s ease; }
+@media (hover: hover) { .card:hover { transform: translateY(-4rem); } }
