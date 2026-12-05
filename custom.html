@@ -4,50 +4,190 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>33.3 CORK — LP Slipmat Custom Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
   .desk { height: 1077rem; }
-  .mob  { height: 1186.23rem; }
+  .mob  { height: 1250.09rem; }
+  .base { left: 0; top: 0; width: 100%; }
+
+  /* option buttons (invisible, over the drawn tiles / swatches) */
+  .opt { position: absolute; z-index: 5; padding: 0; border: 0; background: transparent; cursor: pointer;
+         -webkit-tap-highlight-color: rgba(222,67,32,.15); }
+  .opt:focus-visible { outline: 2px solid #DE4320; outline-offset: 3px; }
+
+  /* selection marks: ring on the picked tile/swatch, dot under/next to it */
+  .ring { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 3rem #DE4320; pointer-events: none;
+          transition: left .25s cubic-bezier(.3,.7,.2,1), top .25s cubic-bezier(.3,.7,.2,1); }
+  .dot  { position: absolute; border-radius: 50%; background: #DE4320; pointer-events: none;
+          transition: left .25s cubic-bezier(.3,.7,.2,1), top .25s cubic-bezier(.3,.7,.2,1); }
+
+  /* live mat preview */
+  .mat { position: absolute; pointer-events: none; }
+  .mat .tex { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter .3s ease; }
+  .mat .tint { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: 0;
+               -webkit-mask-size: 100% 100%; mask-size: 100% 100%; transition: opacity .3s ease, background-color .3s ease; }
+  .mat.tinted .tex { filter: grayscale(1) brightness(1.25) contrast(1.05); }
+  .mat.tinted .tint { opacity: 1; }
+  .logo { position: absolute; pointer-events: none; -webkit-mask: url(assets/cx-logo.png) center / 100% 100% no-repeat;
+          mask: url(assets/cx-logo.png) center / 100% 100% no-repeat; transition: background-color .25s ease, opacity .25s ease; }
+  .logo.off { opacity: 0; }
+  .sel { position: absolute; transform: translateX(-50%); pointer-events: none; }
+
+  /* qty + total */
+  .qty { position: absolute; font-family: "DM Mono", monospace; font-feature-settings: "zero" 1; color: #FEE9DC; text-align: center; pointer-events: none; }
+  .total { position: absolute; display: flex; justify-content: flex-end; align-items: center; gap: var(--gap, 0);
+           font-family: "DM Mono", monospace; font-feature-settings: "zero" 1; color: #1C0E0B; white-space: nowrap; pointer-events: none; }
+  .total img { display: block; }
 </style>
 </head>
 <body>
 
-<!-- ================= DESKTOP (1440 frame) ================= -->
-<main class="page desk">
-  <img class="abs" src="assets/cd-head.png" style="left:0;top:0;width:1440rem" alt="menu, logo, search, shop, cart, my. SHOP / SLIPMATS / LP SLIPMAT — Nº 001 custom">
-  <a class="hot" href="index.html" style="left:64rem;top:14rem;width:44rem;height:42rem" aria-label="Home"></a>
-  <a class="hot" href="shop.html" style="left:1228rem;top:18rem;width:52rem;height:30rem" aria-label="Shop"></a>
-  <a class="hot" href="shop.html" style="left:18rem;top:70rem;width:44rem;height:34rem" aria-label="Shop"></a>
-
-  <img class="abs" src="assets/cd-stage.webp" style="left:24rem;top:145.85rem;width:643rem" alt="Your mat preview: plain × logo on, Ø 300 mm / 3 mm, 33⅓ rpm">
-
-  <img class="abs" src="assets/cd-label.png" style="left:730rem;top:159rem;width:107rem" alt="CUSTOM ORDER">
-  <img class="abs" src="assets/cd-title.png" style="left:730rem;top:199.39rem;width:271rem" alt="LP SLIP MATE">
-  <img class="abs" src="assets/cd-step1.png" style="left:730rem;top:282.35rem;width:298.12rem" alt="01 Surface: plain (selected), vintage">
-  <img class="abs" src="assets/cd-matcolor.png" style="left:1083rem;top:282.35rem;width:178rem" alt="Mat color: natural (selected), charcoal, orange, blue">
-  <img class="abs" src="assets/cd-step2.png" style="left:730rem;top:512.39rem;width:298.12rem" alt="02 Logo: logo on (selected), logo off">
-  <img class="abs" src="assets/cd-logocolor.png" style="left:1083rem;top:512rem;width:184rem" alt="Logo color: black (selected), orange, blue, peach">
-  <img class="abs" src="assets/cd-qty.png" style="left:730rem;top:745.58rem;width:686rem" alt="03 Qty 1. Total ₩29,000">
-  <img class="abs" src="assets/cd-add.webp" style="left:730rem;top:871.85rem;width:337rem" alt="ADD TO CART">
-  <img class="abs" src="assets/cd-buy.webp" style="left:1079rem;top:871.85rem;width:337rem" alt="BUY NOW">
-
-  <div class="abs dark" style="left:0;top:1001rem;width:1440rem;height:1rem"></div>
-  <img class="abs" src="assets/f-business.png" style="left:29rem;top:1027rem;height:15rem" alt="business">
-  <img class="abs" src="assets/f-x.png" style="left:146rem;top:1027rem;height:15rem" alt="x">
-  <img class="abs" src="assets/f-facebook.png" style="left:221rem;top:1027rem;height:15rem" alt="facebook">
-  <img class="abs" src="assets/f-instagram.png" style="left:343rem;top:1027rem;height:15rem" alt="instagram">
-  <img class="abs" src="assets/cd-copy.png" style="left:1211rem;top:1027rem;width:217rem" alt="©2026 all rights reserved.">
+<main class="page desk" data-layout="desk">
+  <img class="abs base" src="assets/cd-base.webp" alt="LP SLIP MATE custom order: preview, surface, mat color, logo, logo color, quantity, total, add to cart, buy now">
+  <a class="hot" href="index.html" style="left:60rem;top:10rem;width:100rem;height:40rem" aria-label="Home"></a>
+  <a class="hot" href="shop.html" style="left:1225rem;top:10rem;width:57rem;height:36rem" aria-label="Shop"></a>
+  <a class="hot" href="shop.html" style="left:18rem;top:64rem;width:48rem;height:32rem" aria-label="Shop"></a>
 </main>
 
-<!-- ================= MOBILE (390 frame) ================= -->
-<main class="page mob">
-  <img class="abs" src="assets/cm-head.png" style="left:0;top:0;width:390rem" alt="menu, logo, cart, my, search">
-  <a class="hot" href="index.html" style="left:56rem;top:10rem;width:50rem;height:48rem" aria-label="Home"></a>
-  <img class="abs" src="assets/cm-crumb.png" style="left:0;top:67.23rem;width:390rem" alt="SHOP / SLIPMATS / LP SLIPMAT">
-  <a class="hot" href="shop.html" style="left:10rem;top:67.23rem;width:48rem;height:38rem" aria-label="Shop"></a>
-  <img class="abs" src="assets/cm-stage.webp" style="left:0;top:105.23rem;width:390rem" alt="Your mat preview: plain × logo on">
-  <img class="abs" src="assets/cm-options.webp" style="left:0;top:535.23rem;width:390rem" alt="Custom order LP SLIP MATE: surface, mat color, logo, logo color, qty, total ₩29,000, add to cart, buy now">
+<main class="page mob" data-layout="mob">
+  <img class="abs base" src="assets/cm-base.webp" alt="LP SLIP MATE custom order: preview, surface, mat color, logo, logo color, quantity, total, add to cart, buy now">
+  <a class="hot" href="shop.html" style="left:10rem;top:6rem;width:36rem;height:36rem" aria-label="Menu: shop"></a>
+  <a class="hot" href="index.html" style="left:46rem;top:6rem;width:88rem;height:38rem" aria-label="Home"></a>
+  <a class="hot" href="shop.html" style="left:10rem;top:50rem;width:48rem;height:34rem" aria-label="Shop"></a>
 </main>
 
+<script>
+{
+  /* positions are Figma coordinates (rem = design px) */
+  const L = {
+    desk: {
+      mat: [102.1, 296, 482], logo: [323.3, 716.9, 39.7, 38.9], sel: [345.5, 888],
+      tileRing: 118.5, tileDot: 5.4,
+      tiles: {
+        surface: { plain: { hit: [730, 314.5, 140, 170], img: [740.8, 325.3], dot: [730, 472.2] },
+                   vintage: { hit: [888, 314.5, 140, 170], img: [898.8, 325.3], dot: [888, 472.2] } },
+        logo:    { on:  { hit: [730, 544.6, 140, 170], img: [740.8, 555.3], dot: [730, 702.2] },
+                   off: { hit: [888, 544.6, 140, 170], img: [898.8, 555.3], dot: [888, 702.2] } } },
+      sw: 34, swDot: 6, swDotDy: 42,
+      matSw:  { natural: [1083, 312.4], charcoal: [1131, 312.4], orange: [1179, 312.4], blue: [1227, 312.4] },
+      logoSw: { black: [1083, 542], orange: [1131, 542], blue: [1179, 542], peach: [1227, 542] },
+      minus: [730, 780.6, 42, 40], plus: [813, 780.6, 42, 40], num: [772, 790.6, 41, 20, 15],
+      total: [1416, 763.6, 57, 44], won: ['assets/won44.png', 38.7, 31.3], gap: 2
+    },
+    mob: {
+      mat: [50, 148.1, 290], logo: [183.1, 401.4, 23.9, 23.4], sel: [195, 460.1],
+      tileRing: 71.1, tileDot: 3.2,
+      tiles: {
+        surface: { plain: { hit: [16, 669.3, 84, 102.5], img: [22.5, 675.7], dot: [16, 764.2] },
+                   vintage: { hit: [110.8, 669.3, 84, 102.5], img: [117.3, 675.7], dot: [110.8, 764.2] } },
+        logo:    { on:  { hit: [16, 835.3, 84, 102.5], img: [22.5, 841.7], dot: [16, 930.2] },
+                   off: { hit: [110.8, 835.3, 84, 102.5], img: [117.3, 841.7], dot: [110.8, 930.2] } } },
+      sw: 34, swDot: 6, swDotDy: 42,
+      matSw:  { natural: [238.9, 667.1], charcoal: [286.9, 667.1], orange: [238.9, 729.1], blue: [286.9, 729.1] },
+      logoSw: { black: [238.9, 833.1], blue: [286.9, 833.1], orange: [238.9, 895.1], peach: [286.9, 895.1] },
+      minus: [16, 997.1, 42, 40], plus: [99, 997.1, 42, 40], num: [58, 1007.1, 41, 20, 15],
+      total: [366, 995.1, 42, 32], won: ['assets/won32.png', 21.7, 23], gap: 9
+    }
+  };
+  const COLORS = { natural: null, charcoal: '#1C0E0B', orange: '#DE4320', blue: '#00B7FF', black: '#1C0E0B', peach: '#FEE9DC' };
+  const LABEL = { natural: 'Natural', charcoal: 'Charcoal', orange: 'Orange', blue: 'Blue', black: 'Black', peach: 'Peach' };
+  const PRICE = 15000;
+  const state = { surface: 'plain', logo: 'on', mat: 'natural', logoColor: 'black', qty: 1 };
+
+  const box = (el, [x, y, w, h]) => { el.style.left = x + 'rem'; el.style.top = y + 'rem';
+    if (w != null) el.style.width = w + 'rem'; if (h != null) el.style.height = (h ?? w) + 'rem'; return el; };
+  const mk = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.appendChild(e); return e; };
+  const views = [];
+
+  for (const page of document.querySelectorAll('[data-layout]')) {
+    const c = L[page.dataset.layout], v = { c, page };
+
+    // preview
+    v.mat = box(mk('div', 'mat', page), [c.mat[0], c.mat[1], c.mat[2], c.mat[2]]);
+    v.tex = mk('img', 'tex', v.mat); v.tex.alt = '';
+    v.tint = mk('div', 'tint', v.mat);
+    v.logoEl = box(mk('div', 'logo', page), c.logo);
+    v.sel = mk('img', 'sel', page); v.sel.alt = ''; v.sel.style.left = c.sel[0] + 'rem'; v.sel.style.top = c.sel[1] + 'rem'; v.sel.style.height = '13rem';
+
+    // tile rings + dots
+    v.ring = {}; v.dot = {};
+    for (const group of ['surface', 'logo']) {
+      v.ring[group] = box(mk('div', 'ring', page), [0, 0, c.tileRing, c.tileRing]);
+      v.dot[group] = box(mk('div', 'dot', page), [0, 0, c.tileDot, c.tileDot]);
+      for (const [key, t] of Object.entries(c.tiles[group])) {
+        const b = box(mk('button', 'opt', page), t.hit);
+        b.setAttribute('aria-label', (group === 'surface' ? 'Surface ' : 'Logo ') + key);
+        b.addEventListener('click', () => set(group, key));
+      }
+    }
+    // swatch rings + dots
+    for (const [group, map] of [['mat', c.matSw], ['logoColor', c.logoSw]]) {
+      v.ring[group] = box(mk('div', 'ring', page), [0, 0, c.sw, c.sw]);
+      v.dot[group] = box(mk('div', 'dot', page), [0, 0, c.swDot, c.swDot]);
+      for (const [key, p] of Object.entries(map)) {
+        const b = box(mk('button', 'opt', page), [p[0] - 5, p[1] - 5, c.sw + 10, c.sw + 18]);
+        b.setAttribute('aria-label', (group === 'mat' ? 'Mat color ' : 'Logo color ') + LABEL[key]);
+        b.addEventListener('click', () => set(group, key));
+      }
+    }
+    // qty
+    const minus = box(mk('button', 'opt', page), c.minus); minus.setAttribute('aria-label', 'Decrease quantity');
+    const plus = box(mk('button', 'opt', page), c.plus); plus.setAttribute('aria-label', 'Increase quantity');
+    minus.addEventListener('click', () => set('qty', Math.max(1, state.qty - 1)));
+    plus.addEventListener('click', () => set('qty', Math.min(99, state.qty + 1)));
+    v.num = box(mk('div', 'qty', page), c.num.slice(0, 4));
+    v.num.style.fontSize = c.num[4] + 'rem'; v.num.style.lineHeight = c.num[3] + 'rem';
+    v.num.setAttribute('aria-live', 'polite');
+
+    // total (right edge anchored)
+    v.total = mk('div', 'total', page);
+    v.total.style.right = `calc(100% - ${c.total[0]}rem)`; v.total.style.top = c.total[1] + 'rem';
+    v.total.style.height = c.total[2] + 'rem'; v.total.style.fontSize = c.total[3] + 'rem';
+    v.total.style.setProperty('--gap', c.gap + 'rem');
+    const won = mk('img', '', v.total); won.src = c.won[0]; won.alt = '₩'; won.style.width = c.won[1] + 'rem'; won.style.height = c.won[2] + 'rem';
+    v.price = mk('span', '', v.total);
+    v.total.setAttribute('aria-live', 'polite');
+
+    views.push(v);
+  }
+
+  function render() {
+    for (const v of views) {
+      const c = v.c;
+      // preview
+      const tex = `assets/mat-${state.surface}.png`;
+      if (!v.tex.src.endsWith(tex)) v.tex.src = tex;
+      v.tint.style.webkitMaskImage = v.tint.style.maskImage = `url(${tex})`;
+      const col = COLORS[state.mat];
+      v.mat.classList.toggle('tinted', !!col);
+      if (col) v.tint.style.backgroundColor = col;
+      v.logoEl.style.backgroundColor = COLORS[state.logoColor];
+      v.logoEl.classList.toggle('off', state.logo === 'off');
+      v.sel.src = `assets/sel-${state.surface}-${state.logo}.png`;
+      v.sel.alt = `${state.surface} × logo ${state.logo}`.toUpperCase();
+
+      // tile marks
+      for (const group of ['surface', 'logo']) {
+        const t = c.tiles[group][state[group]];
+        box(v.ring[group], [t.img[0], t.img[1]]);
+        box(v.dot[group], [t.dot[0], t.dot[1]]);
+      }
+      // swatch marks
+      for (const [group, map] of [['mat', c.matSw], ['logoColor', c.logoSw]]) {
+        const p = map[state[group]];
+        box(v.ring[group], [p[0], p[1]]);
+        box(v.dot[group], [p[0] + (c.sw - c.swDot) / 2, p[1] + c.swDotDy]);
+      }
+      v.num.textContent = state.qty;
+      v.price.textContent = (PRICE * state.qty).toLocaleString('en-US');
+    }
+  }
+  function set(key, val) { state[key] = val; render(); }
+  render();
+}
+</script>
 </body>
 </html>
